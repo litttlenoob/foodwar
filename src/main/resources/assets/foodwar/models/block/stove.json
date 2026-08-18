@@ -1,0 +1,13 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "foodwar:block/stove/top",
+
+    "up": "foodwar:block/stove/top",
+    "down": "foodwar:block/stove/bottom",
+    "north": "foodwar:block/stove/front",
+    "south": "foodwar:block/stove/back",
+    "west": "foodwar:block/stove/left",
+    "east": "foodwar:block/stove/right"
+  }
+}

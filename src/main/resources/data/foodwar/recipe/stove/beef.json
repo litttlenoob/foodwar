@@ -1,0 +1,12 @@
+{
+  "type": "foodwar:stove",
+  "ingredient": [
+    "minecraft:beef"
+  ],
+  "result": {
+    "id": "minecraft:cooked_beef",
+    "count": 1,
+    "components": {}
+  },
+  "cooking_time": 200
+}

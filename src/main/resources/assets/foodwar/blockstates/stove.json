@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "foodwar:block/stove"
+    },
+    "facing=east": {
+      "model": "foodwar:block/stove",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "foodwar:block/stove",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "foodwar:block/stove",
+      "y": 270
+    }
+  }
+}

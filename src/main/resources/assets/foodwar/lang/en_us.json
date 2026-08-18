@@ -1,0 +1,15 @@
+{
+  "itemGroup.foodwar": "Food Fight",
+  "block.foodwar.stove": "Stove",
+  "entity.foodwar.modern_normal_zombie": "Modern Normal Zombie",
+  "death.attack.foodwar.pea": "%1$s was defeated by a pea fired by %2$s",
+  "death.attack.foodwar.zombie_attack": "%1$s was eaten by %2$s",
+
+  "foodwar.configuration.title": "Example Mod Configs",
+  "examplemod.configuration.section.examplemod.common.toml": "Example Mod Configs",
+  "examplemod.configuration.section.examplemod.common.toml.title": "Example Mod Configs",
+  "examplemod.configuration.items": "Item List",
+  "examplemod.configuration.logDirtBlock": "Log Dirt Block",
+  "examplemod.configuration.magicNumberIntroduction": "Magic Number Text",
+  "examplemod.configuration.magicNumber": "Magic Number"
+}

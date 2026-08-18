@@ -1,0 +1,16 @@
+{
+  "itemGroup.foodwar": "美食大战",
+  "block.foodwar.stove": "炉灶",
+
+  "entity.foodwar.modern_normal_zombie": "\u73b0\u4ee3\u666e\u901a\u50f5\u5c38",
+  "death.attack.foodwar.pea": "%1$s\u88ab%2$s\u53d1\u5c04\u7684\u8c4c\u8c46\u51fb\u8d25\u4e86",
+  "death.attack.foodwar.zombie_attack": "%1$s\u88ab%2$s\u5403\u6389\u4e86",
+
+  "foodwar.configuration.title": "Example Mod Configs",
+  "foodwar.configuration.section.foodwar.common.toml": "Example Mod Configs",
+  "foodwar.configuration.section.foodwar.common.toml.title": "Example Mod Configs",
+  "foodwar.configuration.items": "Item List",
+  "foodwar.configuration.logDirtBlock": "Log Dirt Block",
+  "foodwar.configuration.magicNumberIntroduction": "Magic Number Text",
+  "foodwar.configuration.magicNumber": "Magic Number"
+}
