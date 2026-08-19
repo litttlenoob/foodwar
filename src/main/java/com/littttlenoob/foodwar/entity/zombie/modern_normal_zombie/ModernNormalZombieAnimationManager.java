@@ -43,11 +43,11 @@ public final class ModernNormalZombieAnimationManager
             int animationTick
     ) {
         // 只响应 eat 动画的 0 秒和 0.5 秒两个伤害点。
-        if (!Objects.equals(
-                animation.id(),
-                ModernNormalZombieAnimations.EAT.id()
-        ) || (animationTick != EAT_DAMAGE_TICK_FIRST
-                && animationTick != EAT_DAMAGE_TICK_SECOND)) {
+        if (
+                !Objects.equals(animation.id(), ModernNormalZombieAnimations.EAT.id())
+                        || (animationTick != EAT_DAMAGE_TICK_FIRST && animationTick != EAT_DAMAGE_TICK_SECOND)
+                        || (entity.isCriticalHealthActive())
+        ) {
             return;
         }
 

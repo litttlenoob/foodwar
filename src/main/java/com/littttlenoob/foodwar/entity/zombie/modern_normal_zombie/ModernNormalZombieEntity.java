@@ -21,8 +21,8 @@ import org.jspecify.annotations.NonNull;
 
 public class ModernNormalZombieEntity extends ZombieEntity {
 
-    /** 现代普通僵尸最大生命为 20，当前生命到达 7 时进入临界阶段。 */
-    private static final float CRITICAL_HEALTH_THRESHOLD = 7.0F;
+    /** 现代普通僵尸最大生命为 20，临界血量为 7 。 */
+    private static final float HEALTH_CRITICAL_VALUE = 7.0F;
 
     /** 临界阶段每秒自动减少 2 点生命。 */
     private static final float CRITICAL_HEALTH_LOSS_PER_SECOND = 2.0F;
@@ -33,7 +33,9 @@ public class ModernNormalZombieEntity extends ZombieEntity {
     /** 位掩码的第 1 位表示头部已经脱落。 */
     public static final int HEAD_LIMB_FLAG = 1 << 1;
 
+    /** 断手血线。 */
     private static final float LEFT_FOREARM_DETACH_HEALTH_RATIO = 0.5F;
+
     private static final Identifier LEFT_FOREARM_MODEL =
             Identifier.fromNamespaceAndPath(
                     Constants.MODID,
@@ -58,7 +60,7 @@ public class ModernNormalZombieEntity extends ZombieEntity {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0D)
+                .add(Attributes.MAX_HEALTH, 27.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.18D)
                 .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1.0D)
                 // eat 在 0 秒和 0.5 秒各读取一次本 Attribute，默认每次造成 3 点。
@@ -69,8 +71,8 @@ public class ModernNormalZombieEntity extends ZombieEntity {
     }
 
     @Override
-    protected float getCriticalHealthThreshold() {
-        return CRITICAL_HEALTH_THRESHOLD;
+    protected float getHealthCriticalValue() {
+        return HEALTH_CRITICAL_VALUE;
     }
 
     @Override
@@ -86,12 +88,15 @@ public class ModernNormalZombieEntity extends ZombieEntity {
     @Override
     public void tick() {
         super.tick();
+        if (this.level() instanceof ServerLevel serverLevel) {
+            this.tickLeftForearmDetachment(serverLevel);
+            this.tickHeadDetachment(serverLevel);
+        }
     }
 
     @Override
     protected void tickZombie(ServerLevel serverLevel) {
         super.tickZombie(serverLevel);
-        this.tickLeftForearmDetachment(serverLevel);
     }
 
     /**
@@ -103,16 +108,11 @@ public class ModernNormalZombieEntity extends ZombieEntity {
      */
     @Override
     public void die(DamageSource damageSource) {
-        boolean wasAlreadyDead = this.dead;
 
         super.die(damageSource);
 
-        if (!wasAlreadyDead
-                && this.dead
-                && this.level() instanceof ServerLevel serverLevel) {
-            this.tickHeadDetachment(serverLevel);
-        }
     }
+
 
     /**
      * 首次跌到半血及以下时：
@@ -121,7 +121,7 @@ public class ModernNormalZombieEntity extends ZombieEntity {
      * 3. 将本僵尸专用的小臂模型和贴图作为参数传给通用实体。
      */
     private void tickLeftForearmDetachment(ServerLevel serverLevel) {
-        if (this.getHealth() > this.getMaxHealth() * LEFT_FOREARM_DETACH_HEALTH_RATIO
+        if (this.getHealth() - getHealthCriticalValue() > (this.getMaxHealth() - getHealthCriticalValue()) * LEFT_FOREARM_DETACH_HEALTH_RATIO
                 || !this.markLimbDetached(LEFT_FOREARM_LIMB_FLAG)) {
             return;
         }
@@ -161,7 +161,7 @@ public class ModernNormalZombieEntity extends ZombieEntity {
      * 头部仍复用同一个 DetachedLimbEntity，只替换传入的模型资源和出生参数。
      */
     private void tickHeadDetachment(ServerLevel serverLevel) {
-        if (!this.isDeadOrDying()
+        if (!isCriticalHealthActive()
                 || !this.markLimbDetached(HEAD_LIMB_FLAG)) {
             return;
         }

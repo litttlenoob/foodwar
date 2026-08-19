@@ -80,7 +80,7 @@ public abstract class ZombieEntity extends PathfinderMob implements GeoEntity {
      *
      * <p>基类返回 0，表示默认关闭临界生命机制；具体僵尸类型可以覆盖。</p>
      */
-    protected float getCriticalHealthThreshold() {
+    protected float getHealthCriticalValue() {
         return 0.0F;
     }
 
@@ -163,17 +163,20 @@ public abstract class ZombieEntity extends PathfinderMob implements GeoEntity {
              * 已经死亡时不能继续搜索目标、寻路或攻击。
              * 临界失血可能在本 tick 把生命降到 0，所以失血前后都要检查一次。
              */
-            if (!this.isDeadOrDying()) {
-                tickCriticalHealth(serverLevel);
-
-                if (!this.isDeadOrDying()) {
-                    tickZombie(serverLevel);
-                }
+            tickCriticalHealth(serverLevel);
+            if (!this.criticalHealthActive) {
+                tickZombie(serverLevel);
             }
 
             // 死亡状态仍然需要推进一次动画管理器，以启动并保持 death 动画。
             this.animationManager.serverTick(serverLevel, this);
         }
+    }
+
+    @Override
+    public void die(DamageSource damageSource) {
+
+        super.die(damageSource);
     }
 
     /**
@@ -183,23 +186,23 @@ public abstract class ZombieEntity extends PathfinderMob implements GeoEntity {
      * 每经过完整 20 tick 扣除一次配置的每秒失血。这里直接修改生命值，
      * 不伪造一次攻击，因此不会重复触发护甲、受伤音效和击退。</p>
      */
-    private void tickCriticalHealth(ServerLevel serverLevel) {
-        float threshold = getCriticalHealthThreshold();
+    protected void tickCriticalHealth(ServerLevel serverLevel) {
+        float healthCriticalValue = getHealthCriticalValue();
         float healthLossPerSecond = getCriticalHealthLossPerSecond();
 
         // 阈值或失血量没有配置时，整个机制保持关闭。
-        if (threshold <= 0.0F || healthLossPerSecond <= 0.0F) {
+        if (healthCriticalValue <= 0.0F || healthLossPerSecond < 0.0F) {
             return;
         }
-
+        // 未触发临界值条件时，整个机制保持关闭。
         if (!this.criticalHealthActive) {
-            if (this.getHealth() > threshold) {
-                return;
+            if (this.getHealth() <= healthCriticalValue) {
+                // 首次进入临界阶段，从完整的一秒开始计时。
+                this.criticalHealthActive = true;
+                this.criticalHealthTick = 0;
             }
 
-            // 首次进入临界阶段，从完整的一秒开始计时。
-            this.criticalHealthActive = true;
-            this.criticalHealthTick = 0;
+            return;
         }
 
         this.criticalHealthTick++;
